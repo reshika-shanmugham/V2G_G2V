@@ -920,7 +920,7 @@ document.addEventListener('DOMContentLoaded', () => {
       } else {
         state.CURRENT_MODE = 'G2V';
         if (safetyAlert) {
-          safetyAlert.innerHTML = `⚠️ [BMS OVERRIDE ACTIVE] Battery in low recovery zone (${state.SOC.toFixed(1)}% < 85% SOC). Locked in Emergency Recovery Charging to prevent hunting.`;
+          safetyAlert.innerHTML = ` [BMS OVERRIDE ACTIVE] Battery in low recovery zone (${state.SOC.toFixed(1)}% < 85% SOC). Locked in Emergency Recovery Charging to prevent hunting.`;
           safetyAlert.classList.remove('hidden');
         }
         return; // Exit the function with an immediate return
@@ -933,10 +933,10 @@ document.addEventListener('DOMContentLoaded', () => {
         state.isLockedInEmergencyCharging = true;
         state.CURRENT_MODE = 'G2V';
         if (safetyAlert) {
-          safetyAlert.innerHTML = "⚠️ [BMS OVERRIDE ACTIVE] Battery reached 50% safety limit during V2G Export. Locked in Recovery Charging mode until 85% SOC buffer is restored.";
+          safetyAlert.innerHTML = " [BMS OVERRIDE ACTIVE] Battery reached 50% safety limit during V2G Export. Locked in Recovery Charging mode until 85% SOC buffer is restored.";
           safetyAlert.classList.remove('hidden');
         }
-        showToast("⚠️ [BMS OVERRIDE] Battery SOC <= 50%. Locked in emergency recovery charging.");
+        showToast(" [BMS OVERRIDE] Battery SOC <= 50%. Locked in emergency recovery charging.");
         appendLogRecord('Safety', state.voltage, state.currentSetting, 0, 'Auto-Shift -> G2V', true);
         return; // Exit immediately
       } else {
