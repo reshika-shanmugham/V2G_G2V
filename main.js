@@ -1775,7 +1775,7 @@ document.addEventListener('DOMContentLoaded', () => {
       // Activate button disabled during active run
       syncPhaseBtn.disabled = true;
       syncPhaseBtn.className = 'btn btn-disabled';
-      syncPhaseBtn.textContent = isCompleted ? 'Charging Completed' : '⚡ Sync Locked / Running';
+      syncPhaseBtn.textContent = isCompleted ? 'Charging Completed' : ' Sync Locked / Running';
       
       // Stop button active
       stopSyncBtn.disabled = false;
