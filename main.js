@@ -1,4 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
+  const isMobileOrTablet = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+
   // --- DOM Elements ---
   const gridStatusDisplay = document.getElementById('gridStatusDisplay');
   const voltageSlider = document.getElementById('voltageSlider');
@@ -740,9 +742,11 @@ document.addEventListener('DOMContentLoaded', () => {
     initEnergyParticles();
 
     // --- Interaction Listeners (Raycast dragging) ---
-    renderer.domElement.addEventListener('pointerdown', onPointerDown);
-    window.addEventListener('pointermove', onPointerMove);
-    window.addEventListener('pointerup', onPointerUp);
+    if (!isMobileOrTablet) {
+      renderer.domElement.addEventListener('pointerdown', onPointerDown);
+      window.addEventListener('pointermove', onPointerMove);
+      window.addEventListener('pointerup', onPointerUp);
+    }
 
     // Window resize handler
     window.addEventListener('resize', onWindowResize);
@@ -920,7 +924,7 @@ document.addEventListener('DOMContentLoaded', () => {
       } else {
         state.CURRENT_MODE = 'G2V';
         if (safetyAlert) {
-          safetyAlert.innerHTML = ` [BMS OVERRIDE ACTIVE] Battery in low recovery zone (${state.SOC.toFixed(1)}% < 85% SOC). Locked in Emergency Recovery Charging to prevent hunting.`;
+          safetyAlert.innerHTML = `⚠️ [BMS OVERRIDE ACTIVE] Battery in low recovery zone (${state.SOC.toFixed(1)}% < 85% SOC). Locked in Emergency Recovery Charging to prevent hunting.`;
           safetyAlert.classList.remove('hidden');
         }
         return; // Exit the function with an immediate return
@@ -933,10 +937,10 @@ document.addEventListener('DOMContentLoaded', () => {
         state.isLockedInEmergencyCharging = true;
         state.CURRENT_MODE = 'G2V';
         if (safetyAlert) {
-          safetyAlert.innerHTML = " [BMS OVERRIDE ACTIVE] Battery reached 50% safety limit during V2G Export. Locked in Recovery Charging mode until 85% SOC buffer is restored.";
+          safetyAlert.innerHTML = "⚠️ [BMS OVERRIDE ACTIVE] Battery reached 50% safety limit during V2G Export. Locked in Recovery Charging mode until 85% SOC buffer is restored.";
           safetyAlert.classList.remove('hidden');
         }
-        showToast(" [BMS OVERRIDE] Battery SOC <= 50%. Locked in emergency recovery charging.");
+        showToast("⚠️ [BMS OVERRIDE] Battery SOC <= 50%. Locked in emergency recovery charging.");
         appendLogRecord('Safety', state.voltage, state.currentSetting, 0, 'Auto-Shift -> G2V', true);
         return; // Exit immediately
       } else {
@@ -1019,7 +1023,7 @@ document.addEventListener('DOMContentLoaded', () => {
         currentSlider.disabled = true;
         socSlider.disabled = true;
 
-        syncPhaseBtn.textContent = 'Connect Bidirectional Plug';
+        syncPhaseBtn.textContent = isMobileOrTablet ? 'Tap to Connect Plug' : 'Connect Bidirectional Plug';
         syncPhaseBtn.className = 'btn btn-ready';
       }
       updateCableSpline();
@@ -1738,7 +1742,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       syncPhaseBtn.disabled = false;
       syncPhaseBtn.className = 'btn btn-ready';
-      syncPhaseBtn.textContent = 'Connect Bidirectional Umbilical';
+      syncPhaseBtn.textContent = isMobileOrTablet ? 'Tap to Connect Plug' : 'Connect Bidirectional Plug';
       
       stopSyncBtn.disabled = true;
       stopSyncBtn.className = 'btn btn-disabled';
@@ -1775,7 +1779,7 @@ document.addEventListener('DOMContentLoaded', () => {
       // Activate button disabled during active run
       syncPhaseBtn.disabled = true;
       syncPhaseBtn.className = 'btn btn-disabled';
-      syncPhaseBtn.textContent = isCompleted ? 'Charging Completed' : ' Sync Locked / Running';
+      syncPhaseBtn.textContent = isCompleted ? 'Charging Completed' : '⚡ Sync Locked / Running';
       
       // Stop button active
       stopSyncBtn.disabled = false;
@@ -2053,7 +2057,24 @@ document.addEventListener('DOMContentLoaded', () => {
   // Switch Engage / Activate Energy Loop click
   syncPhaseBtn.addEventListener('click', () => {
     if (!state.IS_PLUG_CONNECTED) {
-      showToast("[INTERLOCK ACTIVE] Please drag and drop the Bidirectional Umbilical into the EV charge port to initialize.");
+      if (isMobileOrTablet) {
+        plugMesh.position.copy(socketPos);
+        plugMesh.rotation.y = Math.PI / 2;
+        updateCableSpline();
+
+        state.IS_PLUG_CONNECTED = true;
+        renderer.domElement.style.cursor = 'default';
+
+        voltageSlider.disabled = false;
+        currentSlider.disabled = false;
+        socSlider.disabled = false;
+
+        syncStatusBadge.textContent = 'CONNECTED';
+        syncStatusBadge.className = 'badge badge-unlocked';
+
+        showToast("[PLUG CONNECTED] Bidirectional power path established through the inverter.");
+        updatePhysics(0);
+      }
       return;
     }
 
@@ -2179,7 +2200,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Re-initialize buttons
-    syncPhaseBtn.textContent = 'Connect Bidirectional Plug';
+    syncPhaseBtn.textContent = isMobileOrTablet ? 'Tap to Connect Plug' : 'Connect Bidirectional Plug';
     syncPhaseBtn.disabled = false;
     syncPhaseBtn.className = 'btn btn-ready';
 
